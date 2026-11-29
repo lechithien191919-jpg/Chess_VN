@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cờ vua</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<h1>Cờ vua</h1>
+<div class="bar">
+<select id="mode" aria-label="Chế độ"><option value="0">2 người</option><option value="1">Máy: Dễ</option><option value="2" selected>Máy: Vừa</option><option value="3">Máy: Khó</option><option value="4">Máy: Rất khó</option></select>
+<select id="cl" aria-label="Chọn quân"><option value="w">Cầm Trắng</option><option value="b">Cầm Đen</option><option value="r">Ngẫu nhiên</option></select>
+<select id="tm" aria-label="Đồng hồ"><option value="0">Không đồng hồ</option><option value="3">3 phút</option><option value="5">5 phút</option><option value="10">10 phút</option></select>
+<button id="nw">Ván mới</button><button id="un">Đi lại</button><button id="hn">Gợi ý</button><button id="fl">Đảo bàn</button><button id="sd" aria-label="Âm thanh">🔊</button>
+</div>
+<div id="st"></div><div id="rt"></div>
+<div class="wrap"><div class="col">
+<div class="pl" id="p0"><span id="n0"></span><span class="cp" id="c0"></span><span class="tk" id="t0"></span></div>
+<div class="bw"><div class="board" id="bd"></div><div class="pm" id="pm" hidden></div></div>
+<div class="files" id="files"></div>
+<div class="pl" id="p1"><span id="n1"></span><span class="cp" id="c1"></span><span class="tk" id="t1"></span></div>
+</div><div class="side"><div class="ml" id="ml"></div></div></div>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+</body></html>
