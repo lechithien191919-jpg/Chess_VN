@@ -1,4 +1,5 @@
-// engine.js - luật cờ vua, tìm nước đi, đánh giá, ký hiệu nước đi (không đụng tới giao diện)
+// engine.js - luật cờ vua + công cụ tìm nước dùng chung (không đụng tới giao diện)
+const AI={}; // bảng bộ não: mỗi file ai/levelN.js tự đăng ký vào đây
 const V={p:100,n:320,b:330,r:500,q:900,k:0};
 const isW=p=>p&&p<'a';
 const ND=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],KD=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
@@ -31,19 +32,38 @@ function mk(s,m){const b=s.b.slice(),p=b[m.f],w=isW(p);b[m.t]=p;b[m.f]='';
  return{b,t:w?'b':'w',c,ep:m.dp?(m.f+m.t)/2:-1}}
 const inChk=(s,w)=>att(s.b,s.b.indexOf(w?'K':'k'),w?'b':'w');
 const legal=s=>gen(s).filter(m=>!inChk(mk(s,m),s.t==='w'));
+const keyOf=s=>s.b.map(x=>x||'.').join('')+s.t+s.c; // khóa thế cờ (dùng cho khai cuộc)
+
+// ---- hàm tính điểm (điểm dương = Trắng hơn) ----
 function ev(b){let v=0;for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const q=p.toLowerCase(),r=i>>3,c=i&7;
  const x=V[q]+(q==='p'?(isW(p)?6-r:r-1)*8:q==='k'?0:(14-Math.abs(2*c-7)-Math.abs(2*r-7))*3);v+=isW(p)?x:-x}return v}
-function ab(s,d,a,B){if(stop||Date.now()>dl){stop=1;return 0}if(!d)return(s.t==='w'?1:-1)*ev(s.b);const ms=legal(s);if(!ms.length)return inChk(s,s.t==='w')?-99999-d:0;
+function evKho(b){let v=ev(b),wb=0,bb=0;for(let i=0;i<64;i++){const p=b[i],c=i&7;
+ if(p==='B')wb++;else if(p==='b')bb++;
+ else if(p==='K'&&i>=56&&(c<3||c>5))v+=20;else if(p==='k'&&i<8&&(c<3||c>5))v-=20}
+ return v+(wb>1?30:0)-(bb>1?30:0)}
+
+// ---- tìm kiếm ----
+let evf=ev,useQ=0,dl=1e18,stop=0;
+function qs(s,a,B,d){if(stop||Date.now()>dl){stop=1;return 0}const st=(s.t==='w'?1:-1)*evf(s.b);if(st>=B)return B;if(!d)return st;if(st>a)a=st;
+ const vv=p=>V[(p||'p').toLowerCase()],ms=gen(s).filter(m=>s.b[m.t]||m.ep).sort((x,y)=>vv(s.b[y.t])-vv(s.b[x.t]));
+ for(const m of ms){const c=s.b[m.t];if(c&&c.toLowerCase()==='k')return 99999;const v=-qs(mk(s,m),-B,-a,d-1);if(v>=B)return B;if(v>a)a=v}return a}
+function ab(s,d,a,B){if(stop||Date.now()>dl){stop=1;return 0}
+ if(!d)return useQ?qs(s,a,B,4):(s.t==='w'?1:-1)*evf(s.b);
+ const ms=legal(s);if(!ms.length)return inChk(s,s.t==='w')?-99999-d:0;
  ms.sort((x,y)=>!!s.b[y.t]-!!s.b[x.t]);
  for(const m of ms){const v=-ab(mk(s,m),d-1,-B,-a);if(v>=B)return B;if(v>a)a=v}return a}
+// best: d = độ sâu tối đa, ms = thời gian tối đa (mili giây), nz = độ ngẫu nhiên, e = hàm tính điểm, q = có tìm thêm nước ăn quân ở cuối nhánh
+function best(s,d,ms,nz,e,q){evf=e||ev;useQ=q?1:0;const L=legal(s),end=Date.now()+ms;let bm=null;
+ for(let k=1;k<=d;k++){dl=k===1?1e18:end;stop=0;let cm=null,cv=-1e9;
+  for(const m of L){const v=-ab(mk(s,m),k-1,-1e9,1e9)+Math.random()*nz;if(stop)break;if(v>cv){cv=v;cm=m}}
+  if(stop)break;bm=cm;if(bm){L.splice(L.indexOf(bm),1);L.unshift(bm)}}
+ evf=ev;useQ=0;return bm}
+// điểm của mọi nước đi hợp lệ (dùng cho đánh giá nước đi), đã sắp xếp từ tốt tới xấu
+function scoreMoves(s,d){evf=ev;useQ=0;dl=1e18;stop=0;
+ return legal(s).map(x=>[x,-ab(mk(s,x),d-1,-1e9,1e9)]).sort((a,b)=>b[1]-a[1])}
+
+// ---- ký hiệu nước đi (e4, Nf3, O-O...) ----
 const sqn=i=>'abcdefgh'[i&7]+(8-(i>>3));
-let dl=1e18,stop=0;
-function best(s,d,ms,nz){const L=legal(s);let bm=null;for(let k=1;k<=d;k++){dl=k===1?1e18:Date.now()+ms;stop=0;let cm=null,cv=-1e9;
- for(const m of L){const v=-ab(mk(s,m),k-1,-1e9,1e9)+Math.random()*nz;if(stop)break;if(v>cv){cv=v;cm=m}}
- if(stop)break;bm=cm;if(bm){L.splice(L.indexOf(bm),1);L.unshift(bm)}}return bm}
-function rate(s,m){const L=legal(s);if(L.length<2)return null;dl=1e18;stop=0;
- const sc=L.map(x=>[x,-ab(mk(s,x),2,-1e9,1e9)]).sort((a,b)=>b[1]-a[1]),me=sc.find(a=>a[0].f===m.f&&a[0].t===m.t),l=sc[0][1]-me[1];
- return l<=8?(sc[0][1]-sc[1][1]>=150||sc[0][1]>9e4?'g':'v'):l<=60?'o':l<=200?'b':'x'}
 function san(s,m){const p=s.b[m.f],q=p.toUpperCase(),n=mk(s,m),cp=s.b[m.t]||m.ep;let t;
  if(m.cs)t=(m.t&7)===6?'O-O':'O-O-O';
  else if(q==='P')t=(cp?'abcdefgh'[m.f&7]+'x':'')+sqn(m.t)+(m.pr?'='+(m.pc||'Q'):'');
