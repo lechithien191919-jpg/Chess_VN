@@ -4,20 +4,45 @@
 <title>Cờ vua</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css"></head><body>
-<h1>Cờ vua</h1>
+
+<main id="home" class="scr">
+<h1 class="big">♞ Cờ vua</h1>
+<p class="sub">Đấu với bot và nhận đánh giá từng nước đi</p>
+<div class="hb"><button id="bbot" class="pri">Đánh cờ với bot</button><button id="b2">Chơi 2 người</button></div>
+<div class="lg"><h2>Các mức đánh giá nước đi</h2><div id="lg"></div></div>
+</main>
+
+<main id="game" class="scr" hidden>
 <div class="bar">
-<select id="mode" aria-label="Chế độ"><option value="0">2 người</option><option value="1">Máy: Dễ</option><option value="2" selected>Máy: Vừa</option><option value="3">Máy: Khó</option><option value="4">Máy: Rất khó</option></select>
-<select id="cl" aria-label="Chọn quân"><option value="w">Cầm Trắng</option><option value="b">Cầm Đen</option><option value="r">Ngẫu nhiên</option></select>
-<select id="tm" aria-label="Đồng hồ"><option value="0">Không đồng hồ</option><option value="3">3 phút</option><option value="5">5 phút</option><option value="10">10 phút</option></select>
-<button id="nw">Ván mới</button><button id="un">Đi lại</button><button id="hn">Gợi ý</button><button id="fl">Đảo bàn</button><button id="sd" aria-label="Âm thanh">🔊</button>
+<button id="hm">← Trang chủ</button><button id="nw">Ván mới</button><button id="un">Đi lại</button><button id="hn">Gợi ý</button><button id="fl">Đảo bàn</button><button id="sd" aria-label="Âm thanh">🔊</button>
 </div>
-<div id="st"></div><div id="rt"></div>
+<div id="st"></div><div id="rt"></div><div id="kc"></div>
 <div class="wrap"><div class="col">
 <div class="pl" id="p0"><span id="n0"></span><span class="cp" id="c0"></span><span class="tk" id="t0"></span></div>
 <div class="bw"><div class="board" id="bd"></div><div class="pm" id="pm" hidden></div></div>
 <div class="files" id="files"></div>
 <div class="pl" id="p1"><span id="n1"></span><span class="cp" id="c1"></span><span class="tk" id="t1"></span></div>
 </div><div class="side"><div class="ml" id="ml"></div></div></div>
+</main>
+
+<div class="mo" id="bm" hidden><div class="dlg" role="dialog" aria-label="Chọn độ thông minh">
+<h2>Chọn độ thông minh của bot</h2>
+<div class="lv" id="lv"></div>
+<div class="row">
+<label>Cầm quân<select id="cl"><option value="w">Trắng</option><option value="b">Đen</option><option value="r">Ngẫu nhiên</option></select></label>
+<label>Đồng hồ<select id="tm"><option value="0">Không</option><option value="3">3 phút</option><option value="5">5 phút</option><option value="10">10 phút</option></select></label>
+</div>
+<div class="row"><button id="bc">Hủy</button><button id="bs" class="pri">Bắt đầu</button></div>
+</div></div>
+
 <script src="js/engine.js"></script>
+<script src="js/data/openings.js"></script>
+<script src="js/ai/opening.js"></script>
+<script src="js/ai/level1.js"></script>
+<script src="js/ai/level2.js"></script>
+<script src="js/ai/level3.js"></script>
+<script src="js/ai/level4.js"></script>
+<script src="js/rating.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/menu.js"></script>
 </body></html>
