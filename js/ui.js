@@ -37,7 +37,7 @@ function promo(m){pend=m;const w=S.t==='w',e=$('pm');e.innerHTML='';for(const q 
 $('pm').onclick=e=>{if(e.target===$('pm')){pend=null;$('pm').hidden=true}};
 function click(k){if(busy||over||pend||aiT())return;const i=flip?63-k:k,L=legal(S),m=sel>=0&&L.find(x=>x.f===sel&&x.t===i);
  if(m)return m.pr?promo(m):go(m);sel=S.b[i]&&isW(S.b[i])===(S.t==='w')?i:-1;render()}
-function go(m){const cp=S.b[m.t]||m.ep,r=aiT()?null:danhGia(S,m,hist.length),sn=san(S,m);hist.push({S,last});mv.push({s:sn,r,t:m.t});
+function go(m){const cp=S.b[m.t]||m.ep,r=aiT()?nhanSach(S,m,hist.length):danhGia(S,m,hist.length),sn=san(S,m);hist.push({S,last});mv.push({s:sn,r,t:m.t});
  S=mk(S,m);last=m;sel=-1;hint=null;render();snd(over?'e':inChk(S,S.t==='w')?'k':cp?'c':'m');think()}
 function think(){if(!aiT()||over||busy)return;busy=1;const g=gid;$('st').textContent='Máy đang nghĩ…';
  setTimeout(()=>{if(g!==gid)return;const x=AI[ai].chon(S,hist.length);busy=0;if(x)go(x)},60)}
